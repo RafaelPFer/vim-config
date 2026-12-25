@@ -31,5 +31,5 @@ set noswapfile
 set linebreak
 set breakindent
 set termguicolors
-colorscheme zaibatsu
+colorscheme sorbet
 set path+=**
