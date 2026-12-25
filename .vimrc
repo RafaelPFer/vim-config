@@ -33,3 +33,38 @@ set breakindent
 set termguicolors
 colorscheme sorbet
 set path+=**
+function! TabLabel(tabnr)
+  let buflist = tabpagebuflist(a:tabnr)
+  let winnr = tabpagewinnr(a:tabnr)
+  let bufname = bufname(buflist[winnr - 1])
+
+  if empty(bufname)
+    return '[No Name]'
+  endif
+
+  let parent = fnamemodify(bufname, ':h:t')
+  let tail = fnamemodify(bufname, ':t')
+  let mod = getbufvar(buflist[winnr - 1], '&modified') ? ' +' : ''
+
+  if empty(parent) || parent ==# '.'
+    return tail . mod
+  endif
+  return parent . '/' . tail . mod
+endfunction
+
+function! MyTabline()
+  let s = ''
+  let current = tabpagenr()
+  let total = tabpagenr('$')
+
+  for i in range(1, total)
+    let hl = (i == current) ? '%#TabLineSel#' : '%#TabLine#'
+    let s .= hl . '%' . i . 'T ' . i . ': ' . TabLabel(i) . ' '
+  endfor
+
+  let s .= '%#TabLineFill#%T'
+  return s
+endfunction
+
+set tabline=%!MyTabline()
+
